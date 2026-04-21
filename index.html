@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Number One Transport</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue: #2d5be3;
+      --blue-dark: #1a3fb5;
+      --blue-deeper: #1535a0;
+      --white: #ffffff;
+    }
+
+    body { font-family: 'Inter', sans-serif; background: #fff; overflow-x: hidden; }
+
+    /* ══ NAV ══════════════════════════════════════════ */
+    nav {
+      position: absolute; top: 0; left: 0; right: 0; z-index: 50;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 60px;
+    }
+    .nav-flag { font-size: 28px; }
+    .nav-logo-badge {
+      width: 82px; height: 82px; border-radius: 50%;
+      background: white; border: 3px solid #1a3fb5;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-decoration: none; gap: 0;
+    }
+    .nav-logo-badge .top { font-size: 6.5px; font-weight: 700; letter-spacing: 1.5px; color: #1a3fb5; text-transform: uppercase; display: flex; gap: 5px; }
+    .nav-logo-badge .num { font-size: 30px; font-weight: 900; color: #1a3fb5; line-height: 1; }
+    .nav-logo-badge .bot { font-size: 7.5px; font-weight: 900; letter-spacing: 2px; color: #1a3fb5; text-transform: uppercase; }
+    .nav-hamburger { display: flex; flex-direction: column; gap: 5px; cursor: pointer; }
+    .nav-hamburger span { display: block; width: 28px; height: 2.5px; background: white; border-radius: 2px; }
+
+    /* ══ HERO ══════════════════════════════════════════ */
+    .hero {
+      position: relative; min-height: 100vh;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0; z-index: 0;
+    }
+    #heroBgPlaceholder {
+      width: 100%; height: 100%;
+      background: linear-gradient(170deg, #6b8296 0%, #8fa3b2 50%, #526070 100%);
+      display: flex; align-items: center; justify-content: center;
+    }
+    #heroBgPlaceholder svg { opacity: .12; }
+    #heroVideo {
+      display: none; position: absolute; inset: 0;
+      width: 100%; height: 100%; object-fit: cover;
+    }
+
+    /* Top blue gradient area */
+    .hero-top {
+      position: relative; z-index: 10;
+      background: linear-gradient(180deg, rgba(26,63,181,0.97) 0%, rgba(26,63,181,0.92) 60%, rgba(26,63,181,0) 100%);
+      padding: 130px 0 70px;
+      text-align: center;
+    }
+    .hero-top h1 {
+      font-size: clamp(44px, 5.5vw, 76px);
+      font-weight: 900; color: white; text-transform: uppercase;
+      line-height: 1.05; letter-spacing: -0.5px;
+    }
+    .hero-top p {
+      margin-top: 12px; color: rgba(255,255,255,0.9);
+      font-size: clamp(15px, 1.8vw, 20px); font-weight: 500;
+    }
+
+    /* Middle transparent area (video shows through) */
+    .hero-mid {
+      position: relative; z-index: 10;
+      flex: 1; min-height: 320px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .play-circle {
+      width: 88px; height: 88px; border-radius: 50%;
+      background: rgba(255,255,255,0.22); border: 3px solid rgba(255,255,255,0.65);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; backdrop-filter: blur(4px);
+      transition: background .2s, transform .2s;
+    }
+    .play-circle:hover { background: rgba(255,255,255,0.32); transform: scale(1.07); }
+    .play-circle svg { margin-left: 5px; }
+
+    /* Bottom blue band */
+    .hero-bot {
+      position: relative; z-index: 10;
+      background: linear-gradient(0deg, rgba(26,63,181,0.97) 0%, rgba(26,63,181,0.90) 65%, rgba(26,63,181,0) 100%);
+      padding: 60px 0 52px;
+      display: flex; flex-direction: column; align-items: center; gap: 22px;
+    }
+    .hero-bot-label {
+      color: white; font-size: clamp(16px, 2vw, 22px); font-weight: 600;
+      display: flex; align-items: center; gap: 18px;
+    }
+    .wave {
+      width: 30px; height: 30px; opacity: .65;
+      background: url("data:image/svg+xml,%3Csvg viewBox='0 0 30 30' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2 24 Q8 8 16 12 Q22 16 28 4' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;
+    }
+    .wave.flip { transform: scaleX(-1); }
+    .hero-btns { display: flex; gap: 18px; }
+    .btn-solid {
+      background: var(--blue); color: white;
+      padding: 14px 38px; border-radius: 50px;
+      font-weight: 700; font-size: 15px; text-decoration: none;
+      border: 2px solid transparent; transition: background .2s;
+    }
+    .btn-solid:hover { background: var(--blue-dark); }
+    .btn-ghost {
+      background: transparent; color: white;
+      padding: 14px 38px; border-radius: 50px;
+      font-weight: 700; font-size: 15px; text-decoration: none;
+      border: 2px solid white; transition: background .2s;
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.1); }
+
+    /* Video upload bar */
+    .upload-bar {
+      position: absolute; bottom: 0; left: 0; right: 0; z-index: 20;
+      background: rgba(8,22,72,0.88);
+      display: flex; align-items: center; justify-content: center; gap: 16px;
+      padding: 10px 20px; border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .upload-bar p { color: rgba(255,255,255,0.6); font-size: 13px; }
+    .upload-bar label {
+      background: var(--blue); color: white; padding: 7px 18px;
+      border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    #videoInput { display: none; }
+
+    /* ══ SERVICES ══════════════════════════════════════ */
+    .services {
+      position: relative; overflow: hidden;
+      background: linear-gradient(135deg, #e6ecff 0%, #f0f4ff 45%, #d8e4ff 100%);
+      padding: 70px 80px;
+    }
+    /* Blue diagonal top-right */
+    .services::before {
+      content: ''; position: absolute; top: 0; right: 0;
+      width: 36%; height: 100%;
+      background: var(--blue);
+      clip-path: polygon(28% 0, 100% 0, 100% 100%, 0% 100%);
+    }
+    /* Blue triangle bottom-left */
+    .services::after {
+      content: ''; position: absolute; bottom: 0; left: 0;
+      width: 28%; height: 48%;
+      background: var(--blue);
+      clip-path: polygon(0 0, 0 100%, 100% 100%);
+    }
+    .services-inner { position: relative; z-index: 2; max-width: 1100px; margin: 0 auto; }
+    .services-title {
+      text-align: center; font-size: clamp(22px, 2.5vw, 32px);
+      font-weight: 800; color: var(--blue-dark); margin-bottom: 50px;
+    }
+    .services-cards {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px;
+    }
+    @media (max-width: 860px) { .services-cards { grid-template-columns: 1fr; } }
+    .scard {
+      background: white; border-radius: 16px;
+      padding: 26px 22px; display: flex; align-items: center; gap: 20px;
+      box-shadow: 0 2px 18px rgba(30,65,185,0.08);
+    }
+    .scard-icon {
+      width: 84px; height: 84px; flex-shrink: 0;
+      background: #e8eeff; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .scard-icon svg { width: 52px; height: 52px; }
+    .scard-title { font-size: 19px; font-weight: 800; color: #111; margin-bottom: 4px; }
+    .scard-desc { font-size: 14px; color: #555; line-height: 1.5; }
+    .services-tagline {
+      text-align: center; margin-top: 50px;
+      font-size: clamp(18px, 2vw, 26px); color: #111; line-height: 1.4;
+    }
+    .services-tagline strong { color: var(--blue); font-weight: 800; }
+
+    /* ══ PROCESS ═══════════════════════════════════════ */
+    .process {
+      background: white; padding: 80px 80px;
+    }
+    .process-grid {
+      max-width: 1100px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(3,1fr); gap: 40px;
+    }
+    @media (max-width: 860px) { .process-grid { grid-template-columns: 1fr; } }
+    .pstep { display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .pstep-illus {
+      width: 220px; height: 190px;
+      position: relative;
+      display: flex; align-items: flex-end; justify-content: center;
+      margin-bottom: 20px;
+    }
+    .pbadge {
+      position: absolute; z-index: 2;
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--blue); color: white;
+      font-weight: 800; font-size: 17px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .pstep:nth-child(1) .pbadge { top: 2px; left: 14px; }
+    .pstep:nth-child(2) .pbadge { bottom: 2px; right: 10px; }
+    .pstep:nth-child(3) .pbadge { bottom: 26px; left: 6px; }
+    .pstep-title { font-size: 20px; font-weight: 800; color: var(--blue); margin-bottom: 6px; }
+    .pstep-desc { font-size: 14px; color: #444; line-height: 1.6; }
+
+    /* ══ ABOUT ═════════════════════════════════════════ */
+    .about {
+      background: var(--blue); padding: 70px 80px;
+    }
+    .about-inner {
+      max-width: 1100px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 70px; align-items: start;
+    }
+    @media (max-width: 860px) { .about-inner { grid-template-columns: 1fr; gap: 40px; } }
+    .about-line { width: 56px; height: 4px; background: white; margin-bottom: 22px; }
+    .about-title {
+      font-size: clamp(38px, 4.5vw, 62px); font-weight: 900; color: white;
+      text-transform: uppercase; line-height: 1; margin-bottom: 8px;
+      display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    }
+    .about-title .truck { font-size: 36px; }
+    .about-line2 { width: 56px; height: 4px; background: white; margin-bottom: 36px; }
+    .about-stats {
+      display: grid; grid-template-columns: 1fr 1fr;
+      border: 1px solid rgba(255,255,255,0.22);
+    }
+    .astat {
+      padding: 26px 20px; text-align: center;
+      border-right: 1px solid rgba(255,255,255,0.22);
+      border-bottom: 1px solid rgba(255,255,255,0.22);
+    }
+    .astat:nth-child(2n) { border-right: none; }
+    .astat:nth-child(3), .astat:nth-child(4) { border-bottom: none; }
+    .astat-num { font-size: 50px; font-weight: 900; color: white; line-height: 1; }
+    .astat-div { width: 44px; height: 1px; background: rgba(255,255,255,0.3); margin: 8px auto; }
+    .astat-lbl { font-size: 12px; color: rgba(255,255,255,0.65); font-weight: 500; }
+
+    .about-block {
+      padding: 20px 0; border-bottom: 1px solid rgba(255,255,255,0.18);
+      font-size: 15px; color: rgba(255,255,255,0.88); line-height: 1.75;
+    }
+    .about-block:first-child { border-top: 1px solid rgba(255,255,255,0.18); }
+    .about-block strong { color: white; font-weight: 700; }
+
+    /* ══ FOOTER ════════════════════════════════════════ */
+    footer {
+      background: #07112e; padding: 36px 60px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+    }
+    .fbrand { color: white; font-weight: 800; font-size: 15px; }
+    .flinks { display: flex; gap: 22px; list-style: none; }
+    .flinks a { color: rgba(255,255,255,0.45); font-size: 13px; text-decoration: none; }
+    .flinks a:hover { color: white; }
+    .fcopy { color: rgba(255,255,255,0.25); font-size: 12px; }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-flag">🇫🇷</div>
+  <a href="#" class="nav-logo-badge">
+    <div class="top"><span>EXPRESS</span><span>DELIVERY</span></div>
+    <div class="num">1</div>
+    <div class="bot">NUMBER ONE</div>
+  </a>
+  <div class="nav-hamburger">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg">
+    <div id="heroBgPlaceholder">
+      <svg width="180" height="130" viewBox="0 0 180 130" fill="none">
+        <rect x="20" y="35" width="140" height="70" rx="8" fill="white"/>
+        <polygon points="72,52 72,88 108,70" fill="#1a3fb5"/>
+      </svg>
+    </div>
+    <video id="heroVideo" loop muted autoplay playsinline></video>
+  </div>
+
+  <div class="hero-top">
+    <h1>FROM 1 GRAM<br>TO 30 TONS</h1>
+    <p>Reliable and efficient transport solutions</p>
+  </div>
+
+  <div class="hero-mid">
+    <div class="play-circle" onclick="togglePlay()">
+      <svg id="playIcon" width="32" height="32" viewBox="0 0 32 32" fill="none">
+        <polygon points="11,7 11,25 27,16" fill="white"/>
+      </svg>
+      <svg id="pauseIcon" width="32" height="32" viewBox="0 0 32 32" fill="none" style="display:none">
+        <rect x="9" y="7" width="5" height="18" rx="1.5" fill="white"/>
+        <rect x="18" y="7" width="5" height="18" rx="1.5" fill="white"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="hero-bot">
+    <div class="hero-bot-label">
+      <div class="wave"></div>
+      Besoin d'une solution rapide ?
+      <div class="wave flip"></div>
+    </div>
+    <div class="hero-btns">
+      <a href="#contact" class="btn-solid">Faire un devis</a>
+      <a href="#services" class="btn-ghost">Nos services</a>
+    </div>
+  </div>
+
+  <div class="upload-bar">
+    <p>🎬 Aucune vidéo — placez ici votre vidéo promotionnelle</p>
+    <label for="videoInput">Charger une vidéo</label>
+    <input type="file" id="videoInput" accept="video/*" onchange="loadVideo(event)"/>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="services" id="services">
+  <div class="services-inner">
+    <h2 class="services-title">Les services Number One</h2>
+    <div class="services-cards">
+
+      <!-- Chauffeur -->
+      <div class="scard">
+        <div class="scard-icon">
+          <svg viewBox="0 0 52 52" fill="none">
+            <!-- Hat brim -->
+            <rect x="11" y="18" width="30" height="6" rx="3" fill="#2d5be3"/>
+            <!-- Hat top -->
+            <rect x="15" y="10" width="22" height="11" rx="3" fill="#2d5be3"/>
+            <!-- Face -->
+            <circle cx="26" cy="24" r="9" fill="#fde8c8"/>
+            <!-- Shoulders/body -->
+            <path d="M12 44 Q12 34 26 34 Q40 34 40 44" fill="#2d5be3"/>
+            <!-- Steering wheel -->
+            <circle cx="26" cy="38" r="7" stroke="white" stroke-width="2" fill="none"/>
+            <circle cx="26" cy="38" r="2" fill="white"/>
+            <line x1="26" y1="36" x2="26" y2="32" stroke="white" stroke-width="2" stroke-linecap="round"/>
+            <line x1="23" y1="39.6" x2="20" y2="42" stroke="white" stroke-width="2" stroke-linecap="round"/>
+            <line x1="29" y1="39.6" x2="32" y2="42" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="scard-title">Chauffeur</div>
+          <div class="scard-desc">Mise à disposition de chauffeur</div>
+        </div>
+      </div>
+
+      <!-- Transport -->
+      <div class="scard">
+        <div class="scard-icon">
+          <svg viewBox="0 0 52 52" fill="none">
+            <!-- Speed lines -->
+            <line x1="4" y1="24" x2="13" y2="24" stroke="#2d5be3" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="4" y1="29" x2="11" y2="29" stroke="#2d5be3" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- Body -->
+            <rect x="13" y="18" width="26" height="18" rx="2" fill="#2d5be3" opacity=".15"/>
+            <rect x="13" y="18" width="26" height="18" rx="2" stroke="#2d5be3" stroke-width="2.2"/>
+            <!-- Cab -->
+            <rect x="37" y="22" width="11" height="14" rx="2" fill="#2d5be3" opacity=".15"/>
+            <rect x="37" y="22" width="11" height="14" rx="2" stroke="#2d5be3" stroke-width="2.2"/>
+            <rect x="39" y="24" width="7" height="6" rx="1" fill="#2d5be3" opacity=".45"/>
+            <!-- Wheels -->
+            <circle cx="20" cy="37" r="4" fill="#2d5be3"/>
+            <circle cx="20" cy="37" r="1.8" fill="white"/>
+            <circle cx="41" cy="37" r="4" fill="#2d5be3"/>
+            <circle cx="41" cy="37" r="1.8" fill="white"/>
+          </svg>
+        </div>
+        <div>
+          <div class="scard-title">Transport</div>
+          <div class="scard-desc">national &amp; international</div>
+        </div>
+      </div>
+
+      <!-- Economique -->
+      <div class="scard">
+        <div class="scard-icon">
+          <svg viewBox="0 0 52 52" fill="none">
+            <circle cx="26" cy="26" r="18" stroke="#2d5be3" stroke-width="2.5" fill="#2d5be3" fill-opacity=".07"/>
+            <path d="M26 14v12l7 4" stroke="#2d5be3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Arrows around clock -->
+            <path d="M10 32 Q8 26 12 20" stroke="#2d5be3" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <polygon points="10,19 12,20 10,23" fill="#2d5be3"/>
+            <path d="M42 20 Q44 26 40 32" stroke="#2d5be3" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <polygon points="42,33 40,32 42,29" fill="#2d5be3"/>
+          </svg>
+        </div>
+        <div>
+          <div class="scard-title">Économique</div>
+          <div class="scard-desc">Le meilleur rapport qualité / prix</div>
+        </div>
+      </div>
+
+    </div>
+    <div class="services-tagline">
+      <strong>Number One,</strong><br>de la réception à la livraison
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="process">
+  <div class="process-grid">
+
+    <!-- Step 1 -->
+    <div class="pstep">
+      <div class="pstep-illus">
+        <div class="pbadge">1</div>
+        <svg width="210" height="180" viewBox="0 0 210 180" fill="none">
+          <!-- desk -->
+          <rect x="25" y="112" width="160" height="44" rx="6" fill="#2d5be3"/>
+          <rect x="30" y="104" width="150" height="16" rx="5" fill="#3d6cf5"/>
+          <!-- screen -->
+          <rect x="72" y="46" width="60" height="42" rx="4" fill="#c4d5ff"/>
+          <rect x="76" y="50" width="52" height="32" rx="2" fill="#1a3fb5" opacity=".55"/>
+          <rect x="99" y="88" width="8" height="16" rx="1.5" fill="#3d6cf5"/>
+          <!-- body -->
+          <rect x="82" y="78" width="38" height="32" rx="7" fill="#2d5be3"/>
+          <!-- head -->
+          <circle cx="101" cy="66" r="14" fill="#f9d9b0"/>
+          <!-- hair (bun) -->
+          <path d="M87 62 Q101 48 115 62" fill="#3a2400"/>
+          <circle cx="101" cy="50" r="7" fill="#3a2400"/>
+          <!-- headset -->
+          <path d="M87 60 Q87 47 101 47 Q115 47 115 60" stroke="#444" stroke-width="2.5" fill="none"/>
+          <rect x="84" y="58" width="7" height="9" rx="3.5" fill="#444"/>
+          <rect x="110" y="58" width="7" height="9" rx="3.5" fill="#444"/>
+          <rect x="115" y="62" width="10" height="4" rx="2" fill="#222"/>
+          <!-- plant -->
+          <rect x="158" y="94" width="9" height="18" rx="2" fill="#6d3b0a"/>
+          <ellipse cx="162" cy="90" rx="13" ry="11" fill="#2ecc71" opacity=".85"/>
+          <ellipse cx="153" cy="87" rx="9" ry="8" fill="#27ae60"/>
+          <!-- phone -->
+          <rect x="40" y="108" width="18" height="12" rx="2" fill="#999"/>
+        </svg>
+      </div>
+      <div class="pstep-title">Reception</div>
+      <div class="pstep-desc">Gestion rapide de vos marchandises à l'arrivée</div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="pstep">
+      <div class="pstep-illus">
+        <div class="pbadge">2</div>
+        <svg width="210" height="180" viewBox="0 0 210 180" fill="none">
+          <!-- Shelf frame -->
+          <rect x="108" y="16" width="88" height="152" rx="3" fill="#ddd"/>
+          <rect x="108" y="16" width="88" height="5" rx="2" fill="#bbb"/>
+          <rect x="108" y="66" width="88" height="5" rx="2" fill="#bbb"/>
+          <rect x="108" y="116" width="88" height="5" rx="2" fill="#bbb"/>
+          <rect x="108" y="163" width="88" height="5" rx="2" fill="#bbb"/>
+          <!-- Boxes -->
+          <rect x="114" y="24" width="24" height="38" rx="2" fill="#2d5be3" opacity=".75"/>
+          <rect x="142" y="28" width="24" height="34" rx="2" fill="#2d5be3" opacity=".55"/>
+          <rect x="168" y="26" width="22" height="36" rx="2" fill="#2d5be3" opacity=".65"/>
+          <rect x="114" y="74" width="24" height="38" rx="2" fill="#2d5be3" opacity=".65"/>
+          <rect x="142" y="78" width="24" height="34" rx="2" fill="#2d5be3" opacity=".45"/>
+          <rect x="168" y="76" width="22" height="36" rx="2" fill="#2d5be3" opacity=".75"/>
+          <rect x="114" y="124" width="24" height="36" rx="2" fill="#2d5be3" opacity=".55"/>
+          <rect x="142" y="126" width="24" height="34" rx="2" fill="#2d5be3" opacity=".65"/>
+          <!-- Pallet jack -->
+          <rect x="32" y="148" width="66" height="7" rx="2" fill="#888"/>
+          <rect x="40" y="116" width="7" height="36" rx="2" fill="#888"/>
+          <rect x="58" y="116" width="7" height="36" rx="2" fill="#888"/>
+          <circle cx="36" cy="160" r="9" fill="#555"/>
+          <circle cx="36" cy="160" r="4" fill="#aaa"/>
+          <circle cx="70" cy="160" r="9" fill="#555"/>
+          <circle cx="70" cy="160" r="4" fill="#aaa"/>
+          <!-- Worker -->
+          <rect x="44" y="84" width="30" height="38" rx="7" fill="#2d5be3"/>
+          <circle cx="59" cy="72" r="14" fill="#f9d9b0"/>
+          <!-- cap -->
+          <ellipse cx="59" cy="59" rx="15" ry="6" fill="#1a3fb5"/>
+          <rect x="44" y="58" width="30" height="9" rx="4" fill="#1a3fb5"/>
+          <!-- clipboard -->
+          <rect x="68" y="92" width="18" height="22" rx="2" fill="#f5f5f5" stroke="#ccc" stroke-width="1.5"/>
+          <rect x="71" y="96" width="12" height="2.5" rx="1" fill="#aaa"/>
+          <rect x="71" y="101" width="10" height="2" rx="1" fill="#aaa"/>
+          <!-- thumb up arm -->
+          <path d="M69 98 Q78 90 78 80" stroke="#f9d9b0" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="78" cy="78" r="5.5" fill="#f9d9b0"/>
+        </svg>
+      </div>
+      <div class="pstep-title">Préparation &amp; Envoi</div>
+      <div class="pstep-desc">Commandes traitées avec précision</div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="pstep">
+      <div class="pstep-illus">
+        <div class="pbadge">3</div>
+        <svg width="210" height="180" viewBox="0 0 210 180" fill="none">
+          <!-- Trolley handle -->
+          <rect x="100" y="56" width="11" height="96" rx="3" fill="#888"/>
+          <!-- Trolley base -->
+          <rect x="82" y="146" width="56" height="9" rx="2" fill="#888"/>
+          <!-- Wheels -->
+          <circle cx="88" cy="164" r="11" fill="#555"/>
+          <circle cx="88" cy="164" r="5" fill="#aaa"/>
+          <circle cx="124" cy="164" r="11" fill="#555"/>
+          <circle cx="124" cy="164" r="5" fill="#aaa"/>
+          <!-- Bottom box -->
+          <rect x="82" y="100" width="54" height="48" rx="3" fill="#2d5be3" opacity=".72"/>
+          <!-- Middle box -->
+          <rect x="82" y="76" width="54" height="27" rx="3" fill="#2d5be3" opacity=".88"/>
+          <!-- Top box -->
+          <rect x="88" y="58" width="42" height="20" rx="3" fill="#2d5be3"/>
+          <!-- Box lines -->
+          <line x1="82" y1="124" x2="136" y2="124" stroke="white" stroke-width="1.5" opacity=".3"/>
+          <line x1="109" y1="100" x2="109" y2="148" stroke="white" stroke-width="1.5" opacity=".3"/>
+          <line x1="82" y1="90" x2="136" y2="90" stroke="white" stroke-width="1.5" opacity=".35"/>
+          <!-- Worker legs -->
+          <path d="M48 134 Q42 156 38 172" stroke="#1a2f5e" stroke-width="9" stroke-linecap="round"/>
+          <path d="M62 132 Q64 154 68 169" stroke="#243372" stroke-width="9" stroke-linecap="round"/>
+          <!-- shoes -->
+          <ellipse cx="36" cy="173" rx="10" ry="5" fill="#2d5be3"/>
+          <ellipse cx="68" cy="170" rx="10" ry="5" fill="#2d5be3"/>
+          <!-- Body -->
+          <rect x="38" y="96" width="36" height="42" rx="9" fill="#2d5be3"/>
+          <!-- Badge -->
+          <rect x="48" y="104" width="14" height="9" rx="2" fill="white" opacity=".6"/>
+          <!-- Head -->
+          <circle cx="56" cy="84" r="14" fill="#f9d9b0"/>
+          <!-- Cap -->
+          <rect x="43" y="72" width="30" height="10" rx="5" fill="#1a3fb5"/>
+          <rect x="37" y="77" width="14" height="6" rx="3" fill="#1a3fb5"/>
+          <!-- Arm pushing -->
+          <path d="M74 110 Q88 116 100 120" stroke="#f9d9b0" stroke-width="8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="pstep-title">Livraison</div>
+      <div class="pstep-desc">Expédition fiable et rapide</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-inner">
+    <!-- Left -->
+    <div>
+      <div class="about-line"></div>
+      <div class="about-title">QUI SOMMES<br>NOUS ? <span class="truck">🚚</span></div>
+      <div class="about-line2"></div>
+      <div class="about-stats">
+        <div class="astat">
+          <div class="astat-num">100</div>
+          <div class="astat-div"></div>
+          <div class="astat-lbl">vehicules</div>
+        </div>
+        <div class="astat">
+          <div class="astat-num">20+</div>
+          <div class="astat-div"></div>
+          <div class="astat-lbl">years of experience</div>
+        </div>
+        <div class="astat">
+          <div class="astat-num">1</div>
+          <div class="astat-div"></div>
+          <div class="astat-lbl">one only solution</div>
+        </div>
+        <div class="astat">
+          <div class="astat-num">400+</div>
+          <div class="astat-div"></div>
+          <div class="astat-lbl">Clients</div>
+        </div>
+      </div>
+    </div>
+    <!-- Right -->
+    <div class="about-right">
+      <div class="about-block">
+        Depuis plus de 20 ans, <strong>Number One</strong> est spécialiste du transport express en Belgique et en Europe.
+      </div>
+      <div class="about-block">
+        <strong>De 1 gramme à 30 tonnes</strong>, nous prenons en charge tous vos envois, du courrier à la marchandise volumineuse.
+      </div>
+      <div class="about-block">
+        Nous proposons des solutions <strong>adaptées</strong> à chaque besoin grâce à un service <strong>sur mesure</strong>
+      </div>
+      <div class="about-block">
+        <strong>Fiabilité, rapidité</strong> et <strong>suivi</strong> rigoureux font de Number One un partenaire de confiance pour les professionnels
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="contact">
+  <span class="fbrand">Number One Transport</span>
+  <ul class="flinks">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#about">À propos</a></li>
+    <li><a href="mailto:contact@numberone.be">Contact</a></li>
+  </ul>
+  <p class="fcopy">© 2024 Number One. Tous droits réservés.</p>
+</footer>
+
+<script>
+  function loadVideo(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const vid = document.getElementById('heroVideo');
+    const ph = document.getElementById('heroBgPlaceholder');
+    vid.src = URL.createObjectURL(file);
+    vid.style.display = 'block';
+    ph.style.display = 'none';
+    vid.play();
+    updateIcons(false);
+  }
+  function togglePlay() {
+    const vid = document.getElementById('heroVideo');
+    if (!vid.src) return;
+    if (vid.paused) { vid.play(); updateIcons(false); }
+    else { vid.pause(); updateIcons(true); }
+  }
+  function updateIcons(paused) {
+    document.getElementById('playIcon').style.display = paused ? 'block' : 'none';
+    document.getElementById('pauseIcon').style.display = paused ? 'none' : 'block';
+  }
+</script>
+</body>
+</html>
